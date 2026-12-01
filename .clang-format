@@ -1,0 +1,7 @@
+Language: C
+IndentWidth:     4
+ContinuationIndentWidth: 4
+TabWidth:        4
+UseTab:          ForContinuationAndIndentation
+BreakStringLiterals: true
+ColumnLimit:     120
