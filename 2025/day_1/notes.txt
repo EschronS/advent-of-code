@@ -1,0 +1,30 @@
+start at 50
+count how often we point at 0
+
+- replace L with - and R with nothing
+- below every line, insert line and calc sum of above 2 lines
+
+macro:
+"ayyj"byyo=(@a+@b+100)%100
+
+command to calc the number of lines with a 0 in them:
+:!cat input2.txt | grep ^0$ | wc -l
+
+or alternatively: the vim native way:
+:v/\<0\>/d
+:echo line('$')
+
+982 was the answer
+
+
+part 2:
+count the number of time we pass 0, or end there
+
+exp:
+25
+-300
+-275
+
+
+
+
