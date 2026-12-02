@@ -1,3 +1,4 @@
+#include <linux/limits.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -32,6 +33,19 @@ int max(Idx_container *cont) {
 		}
 	}
 	return id_of_b;
+}
+
+int min(Idx_container *cont) {
+	int smallest = INT32_MAX;
+	int id_of_s;
+	for (int i = 0; i < cont->len; i++) {
+		if (cont->idxs[i] < smallest && cont->idxs[i] != -1) {
+			smallest = cont->idxs[i];
+			id_of_s = i;
+		}
+	}
+	// returns INT32_MAX for an empty cont
+	return id_of_s;
 }
 
 int main(void) {
@@ -76,9 +90,20 @@ int main(void) {
 	for (int i = 0; i < 3; i++) {
 		id_of_biggest = max(&counter);
 		big_three[i] = unique_list.idxs[id_of_biggest];
-		counter.idxs[id_of_biggest] = 0;
+		counter.idxs[id_of_biggest] = -1;
 	}
 	int product = big_three[0] * big_three[1] * big_three[2];
 
 	printf("idx: %d  %d  %d prod: %d\n", big_three[0], big_three[1], big_three[2], product);
+
+	int small_three[3];
+	int id_of_smallest;
+	for (int i = 0; i < 3; i++) {
+		id_of_smallest = min(&counter);
+		small_three[i] = unique_list.idxs[id_of_smallest];
+		counter.idxs[id_of_smallest] = INT32_MAX;
+	}
+	int s_product = small_three[0] * small_three[1] * small_three[2];
+
+	printf("idx: %d  %d  %d prod: %d\n", small_three[0], small_three[1], small_three[2], s_product);
 }
