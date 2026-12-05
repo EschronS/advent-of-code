@@ -109,7 +109,7 @@ int main(void) {
 	}
 	// print_map(forest, line_len, lines, file_len);
 
-	free(forest);
+	free_mat(&fmat);
 
 	printf("num of squares: %d\n", square);
 }
