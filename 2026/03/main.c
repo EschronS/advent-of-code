@@ -15,13 +15,14 @@ typedef struct mat {
 
 void free_mat(Mat *m) { free(m->data); }
 
-bool *alloc_forest(int width, int depth) { return malloc(sizeof(bool) * (width)*depth); }
+bool *alloc_forest(int width, int depth) { return calloc(width * depth, sizeof(bool)); }
 
 bool check(Mat *grid, int x, int y) {
-	if (x < grid->depth && y < grid->width)
-		return grid->data[x + y * grid->width];
-	printf("ERROR, accessed out of bounds!\n");
-	exit(-1);
+	if (x < 0 || y < 0 || x >= grid->width || y >= grid->depth) {
+		printf("ERROR, accessed out of bounds!\n");
+		exit(-1);
+	}
+	return grid->data[x + y * grid->width];
 }
 
 void print_map(bool *forest, int line_len, int depth, int file_len) {
@@ -62,6 +63,7 @@ int main(void) {
 			fmat.data[idx] = true;
 			idx++;
 		} else if (c == '.') {
+			fmat.data[idx] = false;
 			idx++;
 		} // ignore \n
 	}
