@@ -17,6 +17,13 @@
 
 #define BUFLEN (100)
 
+void print_arr(char *arr) {
+	for (int i = 0; arr[i] != '\0'; i++) {
+		putchar(arr[i]);
+	}
+	putchar('\n');
+}
+
 int read_line(FILE *f, char *buf) {
 	int c = 'X';
 	int pos = 0;
@@ -48,6 +55,7 @@ int get_line_len(char *chars) {
 void transfer_one_char(char *inbuf, char *tbuf) {
 	int in_len = get_line_len(inbuf);
 	int t_len = get_line_len(tbuf);
+	// printf("inlen: %d, t_len: %d\n", in_len, t_len + 1);
 	if (in_len > t_len) {
 		// printf("%d\n", t_len);
 		tbuf[t_len] = inbuf[t_len];
@@ -65,22 +73,39 @@ bool extrapolate(char *inbuf, char *tbuf, char *extrbuf) {
 	for (int i = 0; i < times; i++) {
 		for (int idx = 0; idx < t_len; idx++) {
 			int extridx = i * t_len + idx;
-			if (inbuf[extridx] == '\0') // end of in-buffer
+			if (inbuf[extridx] == '\0') { // end of in-buffer
+				extrbuf[extridx] = '\0';
 				return true;
-			extrbuf[extridx] = tbuf[idx];
-			// check compliance
-			if (i > 0 && !(inbuf[extridx] == extrbuf[extridx] || inbuf[extridx] == '?')) {
-                char target = inbuf[extridx];
-                for(int n = 0; n<i; n++){
-                    if(extrbuf[n+idx] != target && extrbuf[n+idx] != '?'){
-                        return false;
-                    }
-                }
 			}
+			extrbuf[extridx] = tbuf[idx];
 		}
 	}
 	printf("extrapolate(): in-buf didnt have 0-bit when checking\n");
 	exit(-1);
+}
+
+bool compare(char *inbuf, char *extrbuf, int t_len) {
+	// print_arr(extrbuf);
+	for (int i = 0; inbuf[i] != '\0'; i++) {
+		if (extrbuf[i] != '?' && inbuf[i] != '?' && inbuf[i] != extrbuf[i])
+			return false;
+	}
+	// check spaced in input holds
+	int store_nonq = '-';
+	int in_len = get_line_len(inbuf);
+	for (int k = 0; k < t_len; k++) {
+		store_nonq = '-';
+		for (int p = 0; k + p < in_len; p += t_len) {
+			// if (t_len == 5)
+			// printf("k: %d, p: %d, store_nonq: %c\n", k, p, store_nonq);
+			if (inbuf[k + p] != '?' && store_nonq == '-')
+				store_nonq = inbuf[k + p];
+			else if (inbuf[k + p] != '?' && inbuf[k + p] != store_nonq) {
+				return false;
+			}
+		}
+	}
+	return true;
 }
 
 int main(void) {
@@ -94,15 +119,17 @@ int main(void) {
 
 	while (read_line(file, inbuf) != EOF) {
 		transfer_one_char(inbuf, testbuf);
+		extrapolate(inbuf, testbuf, extrbuf);
 		int local_inst_cnt = 1;
-		while (!extrapolate(inbuf, testbuf, extrbuf)) {
+		while (!compare(inbuf, extrbuf, local_inst_cnt)) {
 			transfer_one_char(inbuf, testbuf);
+			extrapolate(inbuf, testbuf, extrbuf);
 			local_inst_cnt++;
 		}
 		instructs += local_inst_cnt;
 		testbuf[0] = '\0';
 		extrbuf[0] = '\0';
 	}
-	printf("instructions: %d\n", instructs);
+	printf("instructions: %d, expect 10\n", instructs);
 	fclose(file);
 }
