@@ -15,7 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define BUFLEN (100)
+#define BUFLEN (21000)
 
 void print_arr(char *arr) {
 	for (int i = 0; arr[i] != '\0'; i++) {
@@ -130,6 +130,6 @@ int main(void) {
 		testbuf[0] = '\0';
 		extrbuf[0] = '\0';
 	}
-	printf("instructions: %d, expect 10\n", instructs);
+	printf("instructions: %d\n", instructs);
 	fclose(file);
 }
