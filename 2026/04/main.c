@@ -9,6 +9,10 @@
 // with N = len(buffer) are the same or ?
 // 4 if they are complient add number of instr. to global instr. counter
 // else jump to 2
+//
+// by stopping early I could reduce the runtime on the long input from 215ms to 145ms
+// 1.48x faster
+// tested with: sudo perf stat -v ./main
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -16,6 +20,10 @@
 #include <stdlib.h>
 
 #define BUFLEN (21000)
+
+int cnt_compare = 0;
+int cnt_spaced = 0;
+int cnt_caught_early = 0;
 
 void print_arr(char *arr) {
 	for (int i = 0; arr[i] != '\0'; i++) {
@@ -66,6 +74,7 @@ void transfer_one_char(char *inbuf, char *tbuf) {
 	}
 }
 
+// add check during extra to detect infeasable strings early
 bool extrapolate(char *inbuf, char *tbuf, char *extrbuf) {
 	int in_len = get_line_len(inbuf);
 	int t_len = get_line_len(tbuf);
@@ -78,6 +87,10 @@ bool extrapolate(char *inbuf, char *tbuf, char *extrbuf) {
 				return true;
 			}
 			extrbuf[extridx] = tbuf[idx];
+			if (extrbuf[extridx] != '?' && inbuf[extridx] != '?' && inbuf[extridx] != extrbuf[extridx]) { // stop early
+				cnt_caught_early++;
+				return false;
+			}
 		}
 	}
 	printf("extrapolate(): in-buf didnt have 0-bit when checking\n");
@@ -85,10 +98,12 @@ bool extrapolate(char *inbuf, char *tbuf, char *extrbuf) {
 }
 
 bool compare(char *inbuf, char *extrbuf, int t_len) {
-	// print_arr(extrbuf);
+	// redundant with early stopping in extrapolate
 	for (int i = 0; inbuf[i] != '\0'; i++) {
-		if (extrbuf[i] != '?' && inbuf[i] != '?' && inbuf[i] != extrbuf[i])
+		if (extrbuf[i] != '?' && inbuf[i] != '?' && inbuf[i] != extrbuf[i]) {
+			cnt_compare++;
 			return false;
+		}
 	}
 	// check spaced in input holds
 	int store_nonq = '-';
@@ -101,6 +116,7 @@ bool compare(char *inbuf, char *extrbuf, int t_len) {
 			if (inbuf[k + p] != '?' && store_nonq == '-')
 				store_nonq = inbuf[k + p];
 			else if (inbuf[k + p] != '?' && inbuf[k + p] != store_nonq) {
+				cnt_spaced++;
 				return false;
 			}
 		}
@@ -123,13 +139,17 @@ int main(void) {
 		int local_inst_cnt = 1;
 		while (!compare(inbuf, extrbuf, local_inst_cnt)) {
 			transfer_one_char(inbuf, testbuf);
-			extrapolate(inbuf, testbuf, extrbuf);
 			local_inst_cnt++;
+			while (!extrapolate(inbuf, testbuf, extrbuf)) {
+				transfer_one_char(inbuf, testbuf);
+				local_inst_cnt++;
+			}
 		}
 		instructs += local_inst_cnt;
 		testbuf[0] = '\0';
 		extrbuf[0] = '\0';
 	}
 	printf("instructions: %d\n", instructs);
+	printf("compared exits: %d, spaced exits: %d, caught early: %d\n", cnt_compare, cnt_spaced, cnt_caught_early);
 	fclose(file);
 }
