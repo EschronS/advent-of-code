@@ -8,6 +8,7 @@
 //
 // im pretty sure the max possible value is 999
 
+#include <time.h>
 #define BUFLEN (1000)
 
 #include <math.h>
@@ -15,6 +16,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 // void int_to_str(char *buf, int val) {
 // 	int idx = 0;
@@ -41,7 +43,13 @@ void divide(int *disp, int p1, int p2) {
 }
 
 void replace(int *disp, int p1, int p2) {
-	char *buf = malloc(sizeof(char) * (int)log10(*disp));
+	if (*disp == 0 && p1 == 0) {
+		*disp = p2;
+		return;
+	}
+	// char *buf = malloc(sizeof(char) * BUFLEN);
+    char buf[BUFLEN] = {'0'};
+    // printf("test %d", *disp);
 	sprintf(buf, "%d", *disp);
 	for (int i = 0; buf[i] != '\0'; i++) {
 		if (buf[i] == p1 + '0') {
@@ -49,13 +57,14 @@ void replace(int *disp, int p1, int p2) {
 		}
 	}
 	*disp = strtol(buf, NULL, 10); // str to int
-	free(buf);
+	// free(buf);
 }
 
 void oct(int *disp, int p1, int p2) {
 	if (*disp == 0)
 		return;
-	int *buf = malloc(sizeof(int) * (int)log10(*disp) * 2);
+	// int *buf = malloc(sizeof(int) * BUFLEN);
+    int buf[BUFLEN] = {0};
 	int n = *disp;
 	int i = 0;
 	while (n > 0) {
@@ -66,9 +75,9 @@ void oct(int *disp, int p1, int p2) {
 	*disp = 0;
 	while (i >= 0) {
 		*disp = *disp * 10 + buf[i];
-        i--;
+		i--;
 	}
-    free(buf);
+	// free(buf);
 }
 
 void backspace(int *disp, int p1, int p2) {
@@ -184,7 +193,42 @@ int main(void) {
 	FILE *file = fopen("input.txt", "r");
 	Microwave mv;
 	parse_input(file, &mv);
-	test_mv(&mv, &display);
+	fclose(file);
 
+	// test_mv(&mv, &display);
+	// brute force
+	// exit(-1);
+	for (int i = 0; i < mv.len; i++) {
+		for (int p = 0; p < mv.len; p++) {
+			for (int k = 0; k < mv.len; k++) {
+				mv.butts[i].fn(&display, mv.butts[i].params[0], mv.butts[i].params[1]);
+				if (!found[display]) {
+					printf("%d\n", display);
+				}
+				found[display] = true;
+				mv.butts[p].fn(&display, mv.butts[p].params[0], mv.butts[p].params[1]);
+				if (!found[display]) {
+					printf("%d\n", display);
+				}
+				found[display] = true;
+				mv.butts[k].fn(&display, mv.butts[k].params[0], mv.butts[k].params[1]);
+				if (!found[display]) {
+					printf("%d\n", display);
+				}
+				found[display] = true;
+				display = 0;
+			}
+		}
+	}
+
+	int sum = 0;
+	for (int i = 0; i < BUFLEN; i++) {
+		if (found[i]) {
+			sum += i;
+		}
+	}
+	printf("\n%d\n", sum);
+
+	del_mw(&mv);
 	return EXIT_SUCCESS;
 }
