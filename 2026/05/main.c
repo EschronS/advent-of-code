@@ -25,6 +25,8 @@ typedef struct stack {
 	int head;
 } Stack;
 
+// max number of possible nums is bounded by SETLEN
+// so dynamic alloc stack is not needed
 void stack_init(Stack *sta, int capacity) {
 	sta->start = calloc(capacity, sizeof(int));
 	sta->capacity = capacity;
@@ -202,44 +204,37 @@ void test_mv(Microwave *mv, int *disp) {
 }
 
 int main(void) {
-	bool found[SETLEN] = {false};
-	int display = 0;
-
+	// parse buttons into mv
 	FILE *file = fopen("input.txt", "r");
 	Microwave mv;
 	parse_input(file, &mv);
 	fclose(file);
 
+	// init ds
+	bool found[SETLEN] = {false};
+	int display = 0;
+	Stack que;
+	stack_init(&que, SETLEN);
+	stack_push(&que, display); // queue 0
 
-
-	// test_mv(&mv, &display);
-	// brute force
-	// exit(-1);
-	for (int i = 0; i < mv.len; i++) {
-		for (int p = 0; p < mv.len; p++) {
-			for (int k = 0; k < mv.len; k++) {
-				mv.butts[i].fn(&display, mv.butts[i].params[0], mv.butts[i].params[1]);
-				if (!found[display]) {
-					printf("%d\n", display);
-				}
-				found[display] = true;
-				mv.butts[p].fn(&display, mv.butts[p].params[0], mv.butts[p].params[1]);
-				if (!found[display]) {
-					printf("%d\n", display);
-				}
-				found[display] = true;
-				mv.butts[k].fn(&display, mv.butts[k].params[0], mv.butts[k].params[1]);
-				if (!found[display]) {
-					printf("%d\n", display);
-				}
-				found[display] = true;
-				display = 0;
+	while (que.head >= 0) {
+		display = stack_pop(&que);
+		for (int i = 0; i < mv.len; i++) {
+			int result = display;
+			mv.butts[i].fn(&result, mv.butts[i].params[0], mv.butts[i].params[1]);
+			if (result > 9999) {
+				continue;
+			}
+			if (!found[result]) { // is new
+				printf("%d\n", result);
+				found[result] = true;
+				stack_push(&que, result);
 			}
 		}
 	}
 
 	int sum = 0;
-	for (int i = 0; i < BUFLEN; i++) {
+	for (int i = 0; i < SETLEN; i++) {
 		if (found[i]) {
 			sum += i;
 		}
@@ -247,5 +242,6 @@ int main(void) {
 	printf("\n%d\n", sum);
 
 	del_mw(&mv);
+	stack_free(&que);
 	return EXIT_SUCCESS;
 }
