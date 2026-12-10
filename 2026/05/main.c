@@ -8,23 +8,40 @@
 //
 // im pretty sure the max possible value is 999
 
-#include <time.h>
 #define BUFLEN (1000)
+#define SETLEN (10000)
 
-#include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 
-// void int_to_str(char *buf, int val) {
-// 	int idx = 0;
-// 	int rest = val % 10;
-//     while (val > 0) {
-//         buf[idx] =
-//     }
-// }
+// FILO stack for storing ints
+// static size, defined on init
+typedef struct stack {
+	int *start;
+	int capacity;
+	int head;
+} Stack;
+
+void stack_init(Stack *sta, int capacity) {
+	sta->start = calloc(capacity, sizeof(int));
+	sta->capacity = capacity;
+	sta->head = 0;
+}
+
+void stack_push(Stack *sta, int val) {
+	sta->start[sta->head + 1] = val;
+	sta->head++;
+}
+
+int stack_pop(Stack *sta) {
+	sta->head--;
+	return sta->start[sta->head + 1];
+}
+
+void stack_free(Stack *sta) { free(sta->start); }
 
 void insert(int *disp, int p1, int p2) {
 	*disp = *disp * 10 + p1;
@@ -47,9 +64,8 @@ void replace(int *disp, int p1, int p2) {
 		*disp = p2;
 		return;
 	}
-	// char *buf = malloc(sizeof(char) * BUFLEN);
-    char buf[BUFLEN] = {'0'};
-    // printf("test %d", *disp);
+	char buf[BUFLEN] = {'0'};
+	// printf("test %d", *disp);
 	sprintf(buf, "%d", *disp);
 	for (int i = 0; buf[i] != '\0'; i++) {
 		if (buf[i] == p1 + '0') {
@@ -57,14 +73,13 @@ void replace(int *disp, int p1, int p2) {
 		}
 	}
 	*disp = strtol(buf, NULL, 10); // str to int
-	// free(buf);
 }
 
 void oct(int *disp, int p1, int p2) {
 	if (*disp == 0)
 		return;
 	// int *buf = malloc(sizeof(int) * BUFLEN);
-    int buf[BUFLEN] = {0};
+	int buf[BUFLEN] = {0};
 	int n = *disp;
 	int i = 0;
 	while (n > 0) {
@@ -187,13 +202,15 @@ void test_mv(Microwave *mv, int *disp) {
 }
 
 int main(void) {
-	bool found[BUFLEN] = {false};
+	bool found[SETLEN] = {false};
 	int display = 0;
 
 	FILE *file = fopen("input.txt", "r");
 	Microwave mv;
 	parse_input(file, &mv);
 	fclose(file);
+
+
 
 	// test_mv(&mv, &display);
 	// brute force
